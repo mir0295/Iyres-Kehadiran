@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Kehadiran Harian IYRES</title>
   <link rel="manifest" href="./manifest.json" />
-  <meta name="theme-color" content="#0f172a" />
+  <meta name="theme-color" content="#0f2942" />
   <style>
     :root {
       --bg: #f1f5f9;
@@ -14,10 +14,15 @@
       --muted: #64748b;
       --line: #cbd5e1;
       --soft: #f8fafc;
+      --accent: #0f2942;
+      --accent-hover: #1e3a5f;
+      --ring: rgba(15, 41, 66, 0.16);
       --ok-bg: #dcfce7;
       --ok-ink: #166534;
+      --ok-border: #86efac;
       --err-bg: #fee2e2;
       --err-ink: #991b1b;
+      --err-border: #fca5a5;
     }
 
     * { box-sizing: border-box; }
@@ -26,28 +31,98 @@
       margin: 0;
       padding: 16px;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background: var(--bg);
+      background: radial-gradient(circle at top, #e2e8f0 0%, var(--bg) 60%);
       color: var(--ink);
+      min-height: 100vh;
     }
 
     .card {
-      max-width: 460px;
+      max-width: 520px;
       margin: 12px auto;
       background: var(--card);
-      border-radius: 16px;
-      padding: 22px;
-      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+      border-radius: 18px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+      overflow: hidden;
+    }
+
+    .topbar {
+      background: linear-gradient(135deg, #0f2942 0%, #1d4ed8 100%);
+      color: #ffffff;
+      padding: 18px 22px;
+    }
+
+    .topbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .brand-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 0.92rem;
     }
 
     h1 {
-      margin: 0 0 4px;
-      font-size: 1.2rem;
+      margin: 0;
+      font-size: 1.18rem;
+      line-height: 1.25;
     }
 
     .sub {
-      margin-bottom: 16px;
-      font-size: 0.88rem;
-      color: var(--muted);
+      margin-top: 3px;
+      font-size: 0.84rem;
+      color: rgba(255, 255, 255, 0.86);
+    }
+
+    .clock-pill {
+      background: rgba(15, 23, 42, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .content {
+      padding: 20px 22px 22px;
+    }
+
+    .cutoff-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 13px;
+      border-radius: 11px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+      background: var(--ok-bg);
+      color: var(--ok-ink);
+      border: 1px solid var(--ok-border);
+    }
+
+    .cutoff-banner.closed {
+      background: var(--err-bg);
+      color: var(--err-ink);
+      border: 1px solid var(--err-border);
     }
 
     label {
@@ -68,15 +143,30 @@
       border: 1px solid var(--line);
       font-size: 0.96rem;
       font-family: inherit;
+      background: #ffffff;
+      color: var(--ink);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px var(--ring);
     }
 
     button {
       margin-top: 12px;
       border: none;
-      background: var(--ink);
+      background: var(--accent);
       color: #ffffff;
       font-weight: 600;
       cursor: pointer;
+    }
+
+    button:hover:not(:disabled) {
+      background: var(--accent-hover);
     }
 
     button:disabled {
@@ -89,18 +179,74 @@
       color: var(--ink);
     }
 
+    button.secondary:hover:not(:disabled) {
+      background: #cbd5e1;
+    }
+
     .profile {
       display: none;
       margin-top: 16px;
-      padding: 14px;
-      border-radius: 12px;
+      padding: 15px;
+      border-radius: 13px;
       background: var(--soft);
       border: 1px solid #e2e8f0;
     }
 
-    .profile p {
-      margin: 4px 0;
+    .profile-head {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      margin-bottom: 12px;
+    }
+
+    .avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
+      background: var(--accent);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
       font-size: 0.92rem;
+      flex-shrink: 0;
+    }
+
+    .profile-name {
+      font-weight: 700;
+      font-size: 0.98rem;
+    }
+
+    .profile-ic {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .profile-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+      margin-bottom: 10px;
+    }
+
+    .meta-box {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 9px 11px;
+    }
+
+    .meta-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .meta-val {
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-top: 2px;
     }
 
     .msg {
@@ -109,73 +255,153 @@
       padding: 11px 12px;
       border-radius: 10px;
       font-size: 0.9rem;
-      line-height: 1.4;
+      line-height: 1.45;
     }
 
     .msg.ok {
       display: block;
       background: var(--ok-bg);
       color: var(--ok-ink);
+      border: 1px solid var(--ok-border);
     }
 
     .msg.err {
       display: block;
       background: var(--err-bg);
       color: var(--err-ink);
+      border: 1px solid var(--err-border);
+    }
+
+    .receipt {
+      display: none;
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 12px;
+      background: var(--ok-bg);
+      color: var(--ok-ink);
+      border: 1px solid var(--ok-border);
+      font-size: 0.9rem;
+    }
+
+    .receipt h2 {
+      margin: 0 0 6px;
+      font-size: 0.98rem;
+    }
+
+    .receipt ul {
+      margin: 0;
+      padding-left: 18px;
+      line-height: 1.6;
+    }
+
+    .footer-note {
+      text-align: center;
+      margin-top: 12px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    @media (max-width: 460px) {
+      .profile-grid {
+        grid-template-columns: 1fr;
+      }
     }
   </style>
 </head>
 <body>
   <main class="card">
-    <h1>Kehadiran Harian IYRES</h1>
-    <div class="sub">Masukkan No. IC untuk semak profil, kemudian pilih status kehadiran atau cuti.</div>
+    <header class="topbar">
+      <div class="topbar-row">
+        <div class="brand">
+          <div class="brand-badge">IY</div>
+          <div>
+            <h1>Kehadiran Harian IYRES</h1>
+            <div class="sub">Semak IC, pilih status kehadiran atau cuti</div>
+          </div>
+        </div>
+        <div class="clock-pill" id="liveClock">--:--:--</div>
+      </div>
+    </header>
 
-    <label for="ic">No. Kad Pengenalan (12 digit)</label>
-    <input
-      id="ic"
-      type="text"
-      inputmode="numeric"
-      maxlength="14"
-      autocomplete="username"
-      placeholder="Contoh: 060612081234"
-    />
-    <button id="btnLookup" type="button">Semak IC</button>
+    <div class="content">
+      <div class="cutoff-banner" id="cutoffBanner">
+        <span id="cutoffText">Menyemak status cutoff 09:00:00...</span>
+        <span id="todayDate"></span>
+      </div>
 
-    <section id="profileBox" class="profile" aria-live="polite">
-      <p><strong>Nama:</strong> <span id="pNama">-</span></p>
-      <p><strong>Cawangan:</strong> <span id="pCawangan">-</span></p>
-      <p><strong>Jawatan:</strong> <span id="pJawatan">-</span></p>
+      <label for="ic">No. Kad Pengenalan (12 digit)</label>
+      <input
+        id="ic"
+        type="text"
+        inputmode="numeric"
+        maxlength="14"
+        autocomplete="username"
+        placeholder="Contoh: 060612081234"
+      />
+      <button id="btnLookup" type="button">Semak IC</button>
 
-      <label for="kategori">Kategori Kehadiran / Cuti</label>
-      <select id="kategori">
-        <option value="Hadir">Hadir</option>
-        <option value="Cuti Rehat">Cuti Rehat</option>
-        <option value="Cuti Sakit (MC)">Cuti Sakit (MC)</option>
-        <option value="Cuti Kecemasan">Cuti Kecemasan</option>
-        <option value="Urusan Rasmi">Urusan Rasmi</option>
-        <option value="Urusan Peribadi">Urusan Peribadi</option>
-        <option value="Lewat">Lewat</option>
-      </select>
+      <section id="profileBox" class="profile" aria-live="polite">
+        <div class="profile-head">
+          <div class="avatar" id="pAvatar">--</div>
+          <div>
+            <div class="profile-name" id="pNama">-</div>
+            <div class="profile-ic" id="pIc">-</div>
+          </div>
+        </div>
 
-      <label for="sesi">Sesi</label>
-      <select id="sesi">
-        <option value="Sepenuh Hari">Sepenuh Hari</option>
-        <option value="Pagi">Pagi</option>
-        <option value="Petang">Petang</option>
-      </select>
+        <div class="profile-grid">
+          <div class="meta-box">
+            <div class="meta-label">Cawangan</div>
+            <div class="meta-val" id="pCawangan">-</div>
+          </div>
+          <div class="meta-box">
+            <div class="meta-label">Jawatan</div>
+            <div class="meta-val" id="pJawatan">-</div>
+          </div>
+        </div>
 
-      <label for="catatan">Catatan (pilihan)</label>
-      <textarea id="catatan" rows="2" placeholder="Contoh: MC dilampirkan / Temujanji klinik"></textarea>
+        <label for="kategori">Kategori Kehadiran / Cuti</label>
+        <select id="kategori">
+          <option value="Cuti Rehat">Cuti Rehat</option>
+          <option value="Cuti Sakit">Cuti Sakit</option>
+          <option value="Cuti Kecemasan">Cuti Kecemasan</option>
+          <option value="Urusan Peribadi Pagi/ Petang">Urusan Peribadi Pagi/ Petang</option>
+          <option value="Cuti Tanpa Rekod/ Cuti Ganti">Cuti Tanpa Rekod/ Cuti Ganti</option>
+          <option value="Cuti Bersalin">Cuti Bersalin</option>
+          <option value="Cuti Kuarantin">Cuti Kuarantin</option>
+          <option value="Hadir">Hadir</option>
+          <option value="Urusan Rasmi">Urusan Rasmi</option>
+        </select>
 
-      <button id="btnSubmit" type="button">Hantar Rekod</button>
-      <button id="btnReset" class="secondary" type="button">Tukar IC</button>
-    </section>
+        <label for="sesi">Sesi</label>
+        <select id="sesi">
+          <option value="Sepenuh Hari">Sepenuh Hari</option>
+          <option value="1 - Sesi Pagi">1 - Sesi Pagi</option>
+          <option value="2 - Sesi Petang">2 - Sesi Petang</option>
+        </select>
 
-    <div id="msg" class="msg" role="status"></div>
+        <label for="catatan">Catatan (pilihan)</label>
+        <textarea id="catatan" rows="2" placeholder="Contoh: 1. MC dilampirkan / 2. Temujanji klinik"></textarea>
+
+        <button id="btnSubmit" type="button">Hantar Rekod</button>
+        <button id="btnReset" class="secondary" type="button">Tukar IC</button>
+      </section>
+
+      <div id="receiptBox" class="receipt" aria-live="polite">
+        <h2>Rekod Berjaya Dihantar</h2>
+        <ul id="receiptList"></ul>
+        <button id="btnAgain" class="secondary" type="button">Rekod Lain</button>
+      </div>
+
+      <div id="msg" class="msg" role="status"></div>
+      <div class="footer-note">Zon masa: Asia/Kuala_Lumpur &bull; Hard cutoff: 09:00:00</div>
+    </div>
   </main>
 
   <script>
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwYGPhUmjBC_N6XubXeBytUl-rrTEkbwdoO7MFbTGlbz5wJiC8hpS2ABavbNRWYLX-tyA/exec';
+    const TZ = 'Asia/Kuala_Lumpur';
+    const CUTOFF_HHMMSS = '09:00:00';
     let currentUser = null;
 
     const el = id => document.getElementById(id);
@@ -192,6 +418,49 @@
       box.className = 'msg';
     }
 
+    function getInitials(name) {
+      return String(name || 'IY')
+        .trim()
+        .split(/\s+/)
+        .slice(0, 2)
+        .map(w => w[0].toUpperCase())
+        .join('') || 'IY';
+    }
+
+    function getKlParts(date = new Date()) {
+      const time = new Intl.DateTimeFormat('en-GB', {
+        timeZone: TZ,
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false
+      }).format(date);
+
+      const dateText = new Intl.DateTimeFormat('ms-MY', {
+        timeZone: TZ,
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric'
+      }).format(date);
+
+      return { time, dateText };
+    }
+
+    function updateClockAndCutoff() {
+      const { time, dateText } = getKlParts();
+      el('liveClock').textContent = time;
+      el('todayDate').textContent = dateText;
+
+      const isClosed = time > CUTOFF_HHMMSS;
+      const banner = el('cutoffBanner');
+      banner.classList.toggle('closed', isClosed);
+      el('cutoffText').textContent = isClosed
+        ? 'Ditutup — Selepas ' + CUTOFF_HHMMSS
+        : 'Terbuka — Tutup ' + CUTOFF_HHMMSS;
+
+      el('btnSubmit').disabled = isClosed || !currentUser;
+    }
+
     const savedIc = localStorage.getItem('iyres_last_ic');
     if (savedIc) {
       el('ic').value = savedIc;
@@ -204,6 +473,7 @@
       }
 
       el('btnLookup').disabled = true;
+      el('receiptBox').style.display = 'none';
       showMsg('Menyemak rekod pengguna...', true);
 
       try {
@@ -214,17 +484,21 @@
         if (!data.ok || !data.user) {
           currentUser = null;
           el('profileBox').style.display = 'none';
+          updateClockAndCutoff();
           return showMsg(data.error || 'IC tidak dijumpai atau tidak aktif.', false);
         }
 
         currentUser = data.user;
         localStorage.setItem('iyres_last_ic', currentUser.ic);
 
+        el('pAvatar').textContent = getInitials(currentUser.nama);
         el('pNama').textContent = currentUser.nama || '-';
+        el('pIc').textContent = 'IC: ' + (currentUser.ic || ic);
         el('pCawangan').textContent = currentUser.cawangan || '-';
         el('pJawatan').textContent = currentUser.jawatan || '-';
         el('profileBox').style.display = 'block';
         clearMsg();
+        updateClockAndCutoff();
       } catch (err) {
         showMsg('Gagal menghubungi pelayan Apps Script.', false);
       } finally {
@@ -259,17 +533,34 @@
           return showMsg(data.error || 'Gagal menyimpan rekod.', false);
         }
 
-        el('catatan').value = '';
         const info = data.data || {};
-        showMsg(
-          `Direkod: ${info.kategori || el('kategori').value} (${info.masa || '-'} • ${info.flagCutoff || '-'})`,
-          true
-        );
+        el('catatan').value = '';
+        clearMsg();
+
+        el('receiptList').innerHTML = [
+          `<li><strong>Nama:</strong> ${info.nama || currentUser.nama}</li>`,
+          `<li><strong>Tarikh &amp; Masa:</strong> ${info.tarikh || '-'} (${info.masa || '-'})</li>`,
+          `<li><strong>Kategori:</strong> ${info.kategori || el('kategori').value}</li>`,
+          `<li><strong>Sesi:</strong> ${info.sesi || el('sesi').value}</li>`,
+          `<li><strong>Status:</strong> ${info.flagCutoff || 'TEPAT'}</li>`
+        ].join('');
+
+        el('profileBox').style.display = 'none';
+        el('receiptBox').style.display = 'block';
       } catch (err) {
         showMsg('Ralat rangkaian semasa menghantar rekod.', false);
       } finally {
-        el('btnSubmit').disabled = false;
+        updateClockAndCutoff();
       }
+    });
+
+    el('btnAgain').addEventListener('click', () => {
+      el('receiptBox').style.display = 'none';
+      if (currentUser) {
+        el('profileBox').style.display = 'block';
+      }
+      clearMsg();
+      updateClockAndCutoff();
     });
 
     el('btnReset').addEventListener('click', () => {
@@ -277,7 +568,9 @@
       localStorage.removeItem('iyres_last_ic');
       el('ic').value = '';
       el('profileBox').style.display = 'none';
+      el('receiptBox').style.display = 'none';
       clearMsg();
+      updateClockAndCutoff();
     });
 
     if ('serviceWorker' in navigator) {
@@ -285,6 +578,9 @@
         navigator.serviceWorker.register('./sw.js').catch(() => {});
       });
     }
+
+    updateClockAndCutoff();
+    setInterval(updateClockAndCutoff, 1000);
   </script>
 </body>
 </html>
