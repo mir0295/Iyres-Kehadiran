@@ -361,14 +361,15 @@
         </div>
 
         <label for="kategori">Kategori Kehadiran / Cuti</label>
-  <option value="" disabled selected>Pilih Kategori / Jenis Cuti</option>
-  <option value="Cuti Rehat">Cuti Rehat</option>
-  <option value="Cuti Sakit">Cuti Sakit</option>
-  <option value="Cuti Kecemasan">Cuti Kecemasan</option>
-  <option value="Urusan Peribadi Pagi/ Petang">Urusan Peribadi Pagi/ Petang</option>
-  <option value="Cuti Tanpa Rekod/ Cuti Ganti">Cuti Tanpa Rekod/ Cuti Ganti</option>
-  <option value="Cuti Bersalin">Cuti Bersalin</option>
-  <option value="Cuti Kuarantin">Cuti Kuarantin</option>
+        <select id="kategori" required>
+          <option value="" disabled selected>Pilih Kategori / Jenis Cuti</option>
+          <option value="Cuti Rehat">Cuti Rehat</option>
+          <option value="Cuti Sakit">Cuti Sakit</option>
+          <option value="Cuti Kecemasan">Cuti Kecemasan</option>
+          <option value="Urusan Peribadi Pagi/ Petang">Urusan Peribadi Pagi/ Petang</option>
+          <option value="Cuti Tanpa Rekod/ Cuti Ganti">Cuti Tanpa Rekod/ Cuti Ganti</option>
+          <option value="Cuti Bersalin">Cuti Bersalin</option>
+          <option value="Cuti Kuarantin">Cuti Kuarantin</option>
         </select>
 
         <label for="sesi">Sesi</label>
@@ -509,6 +510,11 @@
         return showMsg('Sila semak No. IC dahulu.', false);
       }
 
+      const kategori = el('kategori').value;
+      if (!kategori) {
+        return showMsg('Sila pilih kategori kehadiran atau cuti dahulu.', false);
+      }
+
       el('btnSubmit').disabled = true;
       showMsg('Menghantar rekod kehadiran...', true);
 
@@ -520,7 +526,7 @@
             ic: currentUser.ic,
             nama: currentUser.nama,
             cawangan: currentUser.cawangan,
-            kategori: el('kategori').value,
+            kategori,
             sesi: el('sesi').value,
             catatan: el('catatan').value.trim()
           })
@@ -538,7 +544,7 @@
         el('receiptList').innerHTML = [
           `<li><strong>Nama:</strong> ${info.nama || currentUser.nama}</li>`,
           `<li><strong>Tarikh &amp; Masa:</strong> ${info.tarikh || '-'} (${info.masa || '-'})</li>`,
-          `<li><strong>Kategori:</strong> ${info.kategori || el('kategori').value}</li>`,
+          `<li><strong>Kategori:</strong> ${info.kategori || kategori}</li>`,
           `<li><strong>Sesi:</strong> ${info.sesi || el('sesi').value}</li>`,
           `<li><strong>Status:</strong> ${info.flagCutoff || 'TEPAT'}</li>`
         ].join('');
