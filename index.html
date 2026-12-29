@@ -359,8 +359,6 @@
           </select>
         </div>
 
-       
-
         <button id="btnSubmit" type="button">Hantar Rekod</button>
         <button id="btnReset" class="secondary" type="button">Tukar IC</button>
       </section>
@@ -500,7 +498,7 @@
             cawangan: currentUser.cawangan,
             kategori,
             sesi: sesiValue,
-            catatan: el('catatan').value.trim()
+            catatan: ''
           })
         });
 
@@ -510,7 +508,6 @@
         }
 
         const info = data.data || {};
-        el('catatan').value = '';
         clearMsg();
 
         el('receiptList').innerHTML = [
