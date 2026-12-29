@@ -1,6 +1,6 @@
 {
   "name": "E-Hadir iyres",
-  "short_name": "E-Hadir iyresr",
+  "short_name": "E-Hadir iyres",
   "description": "Aplikasi PWA kehadiran harian dan ketidakhadiran IYRES.",
   "start_url": "./",
   "scope": "./",
