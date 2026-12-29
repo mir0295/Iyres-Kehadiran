@@ -104,27 +104,6 @@
       padding: 20px 22px 22px;
     }
 
-    .cutoff-banner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 10px 13px;
-      border-radius: 11px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      margin-bottom: 14px;
-      background: var(--ok-bg);
-      color: var(--ok-ink);
-      border: 1px solid var(--ok-border);
-    }
-
-    .cutoff-banner.closed {
-      background: var(--err-bg);
-      color: var(--err-ink);
-      border: 1px solid var(--err-border);
-    }
-
     label {
       display: block;
       margin-top: 12px;
@@ -249,6 +228,10 @@
       margin-top: 2px;
     }
 
+    .hidden {
+      display: none;
+    }
+
     .msg {
       display: none;
       margin-top: 14px;
@@ -324,11 +307,6 @@
     </header>
 
     <div class="content">
-      <div class="cutoff-banner" id="cutoffBanner">
-        <span id="cutoffText">Menyemak status cutoff 09:00:00...</span>
-        <span id="todayDate"></span>
-      </div>
-
       <label for="ic">No. Kad Pengenalan (12 digit)</label>
       <input
         id="ic"
@@ -372,12 +350,14 @@
           <option value="Cuti Kuarantin">Cuti Kuarantin</option>
         </select>
 
-        <label for="sesi">Sesi</label>
-        <select id="sesi">
-          <option value="Sepenuh Hari">Sepenuh Hari</option>
-          <option value="1 - Sesi Pagi">1 - Sesi Pagi</option>
-          <option value="2 - Sesi Petang">2 - Sesi Petang</option>
-        </select>
+        <div id="sesiWrap" class="hidden">
+          <label for="sesi">Sesi</label>
+          <select id="sesi">
+            <option value="" disabled selected>Pilih Sesi</option>
+            <option value="1 - Sesi Pagi">1 - Sesi Pagi</option>
+            <option value="2 - Sesi Petang">2 - Sesi Petang</option>
+          </select>
+        </div>
 
         <label for="catatan">Catatan (pilihan)</label>
         <textarea id="catatan" rows="2" placeholder="Contoh: 1. MC dilampirkan / 2. Temujanji klinik"></textarea>
@@ -400,7 +380,7 @@
   <script>
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwYGPhUmjBC_N6XubXeBytUl-rrTEkbwdoO7MFbTGlbz5wJiC8hpS2ABavbNRWYLX-tyA/exec';
     const TZ = 'Asia/Kuala_Lumpur';
-    const CUTOFF_HHMMSS = '09:00:00';
+    const URUSAN_PERIBADI = 'Urusan Peribadi Pagi/ Petang';
     let currentUser = null;
 
     const el = id => document.getElementById(id);
@@ -426,39 +406,26 @@
         .join('') || 'IY';
     }
 
-    function getKlParts(date = new Date()) {
+    function updateClock() {
       const time = new Intl.DateTimeFormat('en-GB', {
         timeZone: TZ,
         hour: '2-digit',
         minute: '2-digit',
         second: '2-digit',
         hour12: false
-      }).format(date);
-
-      const dateText = new Intl.DateTimeFormat('ms-MY', {
-        timeZone: TZ,
-        day: '2-digit',
-        month: 'short',
-        year: 'numeric'
-      }).format(date);
-
-      return { time, dateText };
-    }
-
-    function updateClockAndCutoff() {
-      const { time, dateText } = getKlParts();
+      }).format(new Date());
       el('liveClock').textContent = time;
-      el('todayDate').textContent = dateText;
-
-      const isClosed = time > CUTOFF_HHMMSS;
-      const banner = el('cutoffBanner');
-      banner.classList.toggle('closed', isClosed);
-      el('cutoffText').textContent = isClosed
-        ? 'Ditutup — Selepas ' + CUTOFF_HHMMSS
-        : 'Terbuka — Tutup ' + CUTOFF_HHMMSS;
-
-      el('btnSubmit').disabled = isClosed || !currentUser;
     }
+
+    function syncSesiVisibility() {
+      const isUrusanPeribadi = el('kategori').value === URUSAN_PERIBADI;
+      el('sesiWrap').classList.toggle('hidden', !isUrusanPeribadi);
+      if (!isUrusanPeribadi) {
+        el('sesi').value = '';
+      }
+    }
+
+    el('kategori').addEventListener('change', syncSesiVisibility);
 
     const savedIc = localStorage.getItem('iyres_last_ic');
     if (savedIc) {
@@ -483,7 +450,6 @@
         if (!data.ok || !data.user) {
           currentUser = null;
           el('profileBox').style.display = 'none';
-          updateClockAndCutoff();
           return showMsg(data.error || 'IC tidak dijumpai atau tidak aktif.', false);
         }
 
@@ -497,7 +463,6 @@
         el('pJawatan').textContent = currentUser.jawatan || '-';
         el('profileBox').style.display = 'block';
         clearMsg();
-        updateClockAndCutoff();
       } catch (err) {
         showMsg('Gagal menghubungi pelayan Apps Script.', false);
       } finally {
@@ -515,6 +480,14 @@
         return showMsg('Sila pilih kategori kehadiran atau cuti dahulu.', false);
       }
 
+      const isUrusanPeribadi = kategori === URUSAN_PERIBADI;
+      const sesiDipilih = el('sesi').value;
+      if (isUrusanPeribadi && !sesiDipilih) {
+        return showMsg('Sila pilih sesi (Pagi atau Petang) untuk Urusan Peribadi.', false);
+      }
+
+      const sesiValue = isUrusanPeribadi ? sesiDipilih : 'Sepenuh Hari';
+
       el('btnSubmit').disabled = true;
       showMsg('Menghantar rekod kehadiran...', true);
 
@@ -527,7 +500,7 @@
             nama: currentUser.nama,
             cawangan: currentUser.cawangan,
             kategori,
-            sesi: el('sesi').value,
+            sesi: sesiValue,
             catatan: el('catatan').value.trim()
           })
         });
@@ -545,7 +518,7 @@
           `<li><strong>Nama:</strong> ${info.nama || currentUser.nama}</li>`,
           `<li><strong>Tarikh &amp; Masa:</strong> ${info.tarikh || '-'} (${info.masa || '-'})</li>`,
           `<li><strong>Kategori:</strong> ${info.kategori || kategori}</li>`,
-          `<li><strong>Sesi:</strong> ${info.sesi || el('sesi').value}</li>`,
+          `<li><strong>Sesi:</strong> ${info.sesi || sesiValue}</li>`,
           `<li><strong>Status:</strong> ${info.flagCutoff || 'TEPAT'}</li>`
         ].join('');
 
@@ -554,27 +527,31 @@
       } catch (err) {
         showMsg('Ralat rangkaian semasa menghantar rekod.', false);
       } finally {
-        updateClockAndCutoff();
+        el('btnSubmit').disabled = false;
       }
     });
 
     el('btnAgain').addEventListener('click', () => {
       el('receiptBox').style.display = 'none';
+      el('kategori').value = '';
+      el('sesi').value = '';
+      syncSesiVisibility();
       if (currentUser) {
         el('profileBox').style.display = 'block';
       }
       clearMsg();
-      updateClockAndCutoff();
     });
 
     el('btnReset').addEventListener('click', () => {
       currentUser = null;
       localStorage.removeItem('iyres_last_ic');
       el('ic').value = '';
+      el('kategori').value = '';
+      el('sesi').value = '';
+      syncSesiVisibility();
       el('profileBox').style.display = 'none';
       el('receiptBox').style.display = 'none';
       clearMsg();
-      updateClockAndCutoff();
     });
 
     if ('serviceWorker' in navigator) {
@@ -583,8 +560,9 @@
       });
     }
 
-    updateClockAndCutoff();
-    setInterval(updateClockAndCutoff, 1000);
+    syncSesiVisibility();
+    updateClock();
+    setInterval(updateClock, 1000);
   </script>
 </body>
 </html>
