@@ -148,9 +148,21 @@
       background: var(--accent-hover);
     }
 
-    button:disabled {
-      opacity: 0.6;
+    button:disabled,
+    button.locked {
+      opacity: 0.65;
       cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    button.locked {
+      background: #64748b;
+      color: #f8fafc;
+      border: 1px dashed #cbd5e1;
+    }
+
+    button.locked:hover {
+      background: #64748b;
     }
 
     button.secondary {
@@ -377,8 +389,10 @@
   <script>
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwYGPhUmjBC_N6XubXeBytUl-rrTEkbwdoO7MFbTGlbz5wJiC8hpS2ABavbNRWYLX-tyA/exec';
     const TZ = 'Asia/Kuala_Lumpur';
+    const CUTOFF_HHMMSS = '09:00:00';
     const URUSAN_PERIBADI = 'Urusan Peribadi Pagi/ Petang';
     let currentUser = null;
+    let isSubmitting = false;
 
     const el = id => document.getElementById(id);
 
@@ -403,15 +417,35 @@
         .join('') || 'IY';
     }
 
-    function updateClock() {
-      const time = new Intl.DateTimeFormat('en-GB', {
+    function getKlTime() {
+      return new Intl.DateTimeFormat('en-GB', {
         timeZone: TZ,
         hour: '2-digit',
         minute: '2-digit',
         second: '2-digit',
         hour12: false
       }).format(new Date());
-      el('liveClock').textContent = time;
+    }
+
+    function isPastCutoff() {
+      return getKlTime() > CUTOFF_HHMMSS;
+    }
+
+    function syncCutoffState() {
+      const closed = isPastCutoff();
+      const btn = el('btnSubmit');
+
+      btn.classList.toggle('locked', closed);
+      btn.disabled = closed || !currentUser || isSubmitting;
+      btn.setAttribute('aria-disabled', String(btn.disabled));
+      btn.textContent = closed
+        ? 'Hantar Rekod (Ditutup selepas 09:00:00)'
+        : (isSubmitting ? 'Menghantar...' : 'Hantar Rekod');
+    }
+
+    function updateClock() {
+      el('liveClock').textContent = getKlTime();
+      syncCutoffState();
     }
 
     function syncSesiVisibility() {
@@ -447,6 +481,7 @@
         if (!data.ok || !data.user) {
           currentUser = null;
           el('profileBox').style.display = 'none';
+          syncCutoffState();
           return showMsg(data.error || 'IC tidak dijumpai atau tidak aktif.', false);
         }
 
@@ -460,6 +495,7 @@
         el('pJawatan').textContent = currentUser.jawatan || '-';
         el('profileBox').style.display = 'block';
         clearMsg();
+        syncCutoffState();
       } catch (err) {
         showMsg('Gagal menghubungi pelayan Apps Script.', false);
       } finally {
@@ -468,6 +504,11 @@
     });
 
     el('btnSubmit').addEventListener('click', async () => {
+      if (isPastCutoff()) {
+        syncCutoffState();
+        return showMsg('Penghantaran kehadiran telah ditutup selepas jam 09:00:00.', false);
+      }
+
       if (!currentUser) {
         return showMsg('Sila semak No. IC dahulu.', false);
       }
@@ -485,7 +526,8 @@
 
       const sesiValue = isUrusanPeribadi ? sesiDipilih : 'Sepenuh Hari';
 
-      el('btnSubmit').disabled = true;
+      isSubmitting = true;
+      syncCutoffState();
       showMsg('Menghantar rekod kehadiran...', true);
 
       try {
@@ -523,7 +565,8 @@
       } catch (err) {
         showMsg('Ralat rangkaian semasa menghantar rekod.', false);
       } finally {
-        el('btnSubmit').disabled = false;
+        isSubmitting = false;
+        syncCutoffState();
       }
     });
 
@@ -536,6 +579,7 @@
         el('profileBox').style.display = 'block';
       }
       clearMsg();
+      syncCutoffState();
     });
 
     el('btnReset').addEventListener('click', () => {
@@ -548,6 +592,7 @@
       el('profileBox').style.display = 'none';
       el('receiptBox').style.display = 'none';
       clearMsg();
+      syncCutoffState();
     });
 
     if ('serviceWorker' in navigator) {
