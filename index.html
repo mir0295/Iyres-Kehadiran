@@ -314,7 +314,7 @@
             <div class="sub">pilih status cuti</div>
           </div>
         </div>
-        <div class="clock-pill" id="liveClock">--:--:--</div>
+        <div class="clock-pill" id="liveClock">--:--:-- --</div>
       </div>
     </header>
 
@@ -372,7 +372,6 @@
         </div>
 
         <button id="btnSubmit" type="button">Hantar Rekod</button>
-        <button id="btnReset" class="secondary" type="button">Tukar IC</button>
       </section>
 
       <div id="receiptBox" class="receipt" aria-live="polite">
@@ -390,6 +389,7 @@
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwYGPhUmjBC_N6XubXeBytUl-rrTEkbwdoO7MFbTGlbz5wJiC8hpS2ABavbNRWYLX-tyA/exec';
     const TZ = 'Asia/Kuala_Lumpur';
     const CUTOFF_HHMMSS = '09:00:00';
+    const CUTOFF_DISPLAY_12H = '09:00:00 AM';
     const URUSAN_PERIBADI = 'Urusan Peribadi Pagi/ Petang';
     let currentUser = null;
     let isSubmitting = false;
@@ -417,7 +417,7 @@
         .join('') || 'IY';
     }
 
-    function getKlTime() {
+    function getKlTime24() {
       return new Intl.DateTimeFormat('en-GB', {
         timeZone: TZ,
         hour: '2-digit',
@@ -427,8 +427,18 @@
       }).format(new Date());
     }
 
+    function getKlTime12() {
+      return new Intl.DateTimeFormat('en-US', {
+        timeZone: TZ,
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: true
+      }).format(new Date());
+    }
+
     function isPastCutoff() {
-      return getKlTime() > CUTOFF_HHMMSS;
+      return getKlTime24() > CUTOFF_HHMMSS;
     }
 
     function syncCutoffState() {
@@ -439,12 +449,12 @@
       btn.disabled = closed || !currentUser || isSubmitting;
       btn.setAttribute('aria-disabled', String(btn.disabled));
       btn.textContent = closed
-        ? 'Hantar Rekod (Ditutup selepas 09:00:00)'
+        ? `Hantar Rekod (Ditutup selepas ${CUTOFF_DISPLAY_12H})`
         : (isSubmitting ? 'Menghantar...' : 'Hantar Rekod');
     }
 
     function updateClock() {
-      el('liveClock').textContent = getKlTime();
+      el('liveClock').textContent = getKlTime12();
       syncCutoffState();
     }
 
@@ -506,7 +516,7 @@
     el('btnSubmit').addEventListener('click', async () => {
       if (isPastCutoff()) {
         syncCutoffState();
-        return showMsg('Penghantaran kehadiran telah ditutup selepas jam 09:00:00.', false);
+        return showMsg(`Penghantaran kehadiran telah ditutup selepas jam ${CUTOFF_DISPLAY_12H}.`, false);
       }
 
       if (!currentUser) {
@@ -578,19 +588,6 @@
       if (currentUser) {
         el('profileBox').style.display = 'block';
       }
-      clearMsg();
-      syncCutoffState();
-    });
-
-    el('btnReset').addEventListener('click', () => {
-      currentUser = null;
-      localStorage.removeItem('iyres_last_ic');
-      el('ic').value = '';
-      el('kategori').value = '';
-      el('sesi').value = '';
-      syncSesiVisibility();
-      el('profileBox').style.display = 'none';
-      el('receiptBox').style.display = 'none';
       clearMsg();
       syncCutoffState();
     });
